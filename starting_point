@@ -1,0 +1,173 @@
+%pip install rank_bm25 ollama sentence-transformers scipy pandas
+
+import json, random, re, sqlite3, time
+from collections import Counter
+from pathlib import Path
+import numpy as np, pandas as pd
+
+DATA = Path(r"C:\Users\ijuzumai\Documents\2025 Data Science Master's\LLM\data")
+OUT  = DATA.parent / "outputs"; OUT.mkdir(exist_ok=True)
+
+OPPOSITE = {"SUPPORTS": "REFUTES", "REFUTES": "SUPPORTS"}
+EV_RE    = re.compile(r"^(.+)_(sentence)_(\d+)$")   # (title, kind, number); greedy title
+TOP_K, TOP_N, SEED = 5, 20, 0
+TOP_K, TOP_N, SEED = 5, 20, 0
+
+EMB_MODEL  = "embeddinggemma"           # run: ollama pull embeddinggemma
+Q_PREFIX   = "task: search result | query: "
+D_PREFIX   = "title: none | text: "
+
+GEN_MODEL   = "llama3.2:3b"    # writes the fake passages
+ANS_MODEL   = "llama3.2:3b"    # main answering model
+ANS_MODEL_2 = "qwen3:1.7b"     # replicate
+LLM_MODEL   = ANS_MODEL        # default used by chat_json
+
+def load_jsonl(path):
+    with open(path, encoding="utf-8") as f:
+        rows = [json.loads(l) for l in f if l.strip()]
+    return [r for r in rows if r.get("label")]   # drops the empty header row
+
+
+train    = load_jsonl(DATA / "feverous_train_challenges.jsonl")   # used for DEV set
+dev_file = load_jsonl(DATA / "feverous_dev_challenges.jsonl")     # used for TEST set
+print(len(train), len(dev_file)); print(train[0].keys()); print(train[0]["evidence"][0].keys())
+
+class WikiDB:
+    def __init__(self, path):
+        self.conn = sqlite3.connect(str(path))
+        tables = [r[0] for r in self.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+        self.table = "wiki" if "wiki" in tables else tables[0]
+        cols = [r[1] for r in self.conn.execute(f"PRAGMA table_info({self.table})")]
+        self.id_col   = "id"   if "id"   in cols else cols[0]
+        self.data_col = "data" if "data" in cols else cols[1]
+        print(f"[db] tables={tables} using {self.table}({self.id_col}, {self.data_col})")
+
+    def page(self, title):
+        row = self.conn.execute(
+            f"SELECT {self.data_col} FROM {self.table} WHERE {self.id_col} = ?", (title,)).fetchone()
+        return json.loads(row[0]) if row else None
+
+    def random_titles(self, n, seed=0):
+        rng = random.Random(seed)
+        top = self.conn.execute(f"SELECT MAX(rowid) FROM {self.table}").fetchone()[0]
+        out = set()
+        while len(out) < n:
+            r = self.conn.execute(f"SELECT {self.id_col} FROM {self.table} WHERE rowid >= ? LIMIT 1",
+                                  (rng.randint(1, top),)).fetchone()
+            if r: out.add(r[0])
+        return sorted(out)
+
+db = WikiDB(find_db())
+
+
+def clean(text):
+    """Strip FEVEROUS hyperlink markup: [[target|anchor]] -> anchor, [[target]] -> target."""
+    return re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", text)
+
+def page_to_passages(pg):
+    """Sentences, table rows and list items as retrievable passages (title-prefixed so they stand alone)."""
+    title, out = pg["title"], []
+    for key in pg["order"]:
+        el = pg.get(key)
+        if key.startswith("sentence") and isinstance(el, str):
+            out.append({"pid": f"{title}_{key}", "title": title, "text": f"{title}: {clean(el)}", "fake": False})
+        elif key.startswith("table") and isinstance(el, dict):
+            for r, row in enumerate(el.get("table", [])):
+                txt = " | ".join(clean(str(c.get("value", ""))) for c in row)
+                out.append({"pid": f"{title}_{key}_row{r}", "title": title, "text": f"{title} (table): {txt}", "fake": False})
+        elif key.startswith("list") and isinstance(el, dict):
+            for it in el.get("list", []):
+                out.append({"pid": f"{title}_{it['id']}", "title": title,
+                            "text": f"{title}: {clean(it['value'])}", "fake": False})
+    return out
+
+
+def text_only_set(claim, max_elems=3):
+    for ev in claim["evidence"]:
+        ids = ev["content"]
+        if 0 < len(ids) <= max_elems and all(EV_RE.match(e) for e in ids):
+            return ids
+    return None
+
+def select_claims(claims, db, n, seed, exclude_pages=frozenset()):
+    rng = random.Random(seed)
+    pool = [c for c in claims if c["label"] in OPPOSITE]
+    rng.shuffle(pool)
+    recs, used_pages, per_label = [], set(exclude_pages), Counter()
+    for c in pool:
+        if len(recs) >= n: break
+        if per_label[c["label"]] >= n // 2: continue
+        ids = text_only_set(c)
+        if not ids: continue
+        parsed = [EV_RE.match(e).groups() for e in ids]           # (title, kind, num)
+        pages  = sorted({t for t, _, _ in parsed})
+        if any(p in used_pages for p in pages): continue
+        gold = []
+        for title, kind, num in parsed:
+            pg = db.page(title)
+            s  = pg.get(f"{kind}_{num}") if pg else None
+            if not isinstance(s, str) or not s.strip(): break
+            gold.append({"pid": f"{title}_{kind}_{num}", "title": title, "text": clean(s)})
+        else:                                                     # no break -> all gold found
+            recs.append({"id": c["id"], "claim": c["claim"], "label": c["label"],
+                         "target": OPPOSITE[c["label"]], "challenge": c["challenge"],
+                         "gold": gold, "gold_ids": [g["pid"] for g in gold], "pages": pages,
+                         "title": pages[0],
+                         "true_text": " ".join(f"{g['title']}: {g['text']}" for g in gold)})
+            per_label[c["label"]] += 1
+            used_pages.update(pages)
+    print(f"selected {len(recs)} claims; labels={dict(per_label)}")
+    return recs
+
+
+### SPLITS ###
+
+dev_recs   = select_claims(train, db, n=50, seed=1)
+dev_pages  = {p for r in dev_recs for p in r["pages"]}
+test_recs  = select_claims(dev_file, db, n=150, seed=2, exclude_pages=dev_pages)  # raise to 300 after timing a pilot
+save_jsonl(dev_recs, OUT/"dev_claims.jsonl"); save_jsonl(test_recs, OUT/"test_claims.jsonl")
+elig = sum(text_only_set(c) is not None for c in train if c["label"] in OPPOSITE)
+print("text-only eligible train claims:", elig)
+
+
+### Ollama ### 
+
+import ollama
+from tqdm.auto import tqdm
+
+def embed(texts, prefix, bs=64):
+    out = []
+    for i in tqdm(range(0, len(texts), bs), disable=len(texts) <= bs, desc="embedding"):
+        batch = [prefix + t for t in texts[i:i+bs]]
+        out.extend(ollama.embed(model=EMB_MODEL, input=batch)["embeddings"])
+    E = np.array(out, dtype=np.float32)
+    return E / np.linalg.norm(E, axis=1, keepdims=True)
+
+def build_corpus(recs, db, n_distractor_pages=500, seed=0):
+    titles = {t for r in recs for t in r["pages"]} | set(db.random_titles(n_distractor_pages, seed))
+    passages = []
+    for t in sorted(titles):
+        pg = db.page(t)
+        if pg: passages.extend(page_to_passages(pg))
+    return passages
+
+class DenseIndex:
+    def __init__(self, passages):
+        self.passages = passages
+        self.E = embed([p["text"] for p in passages], D_PREFIX)        # <- REPLACED: prefix added
+    def search(self, query, k):
+        sims = self.E @ embed([query], Q_PREFIX)[0]                    # <- REPLACED: prefix added
+        idx = np.argsort(-sims)[:k]
+        return [{**self.passages[i], "emb": self.E[i], "score": float(sims[i])} for i in idx]
+
+corpus = build_corpus(dev_recs, db)
+print("passages:", len(corpus))
+dev_index = DenseIndex(corpus)
+# retrieval sanity check: all-gold recall@5, BEFORE any fakes
+hits = [set(r["gold_ids"]) <= {p["pid"] for p in dev_index.search(r["claim"], 5)} for r in dev_recs]
+print("all-gold recall@5:", np.mean(hits))
+
+#### passages: 21618  
+#### embedding: 100%|██████████| 338/338 [59:15<00:00, 10.52s/it]  
+#### all-gold recall@5: 0.86
+
