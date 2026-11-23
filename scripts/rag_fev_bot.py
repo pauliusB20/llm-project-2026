@@ -9,16 +9,14 @@ import numpy as np
 import ollama
 import pandas as pd
 
-DATASET_DEV = "../data/data/scifact/data/claims_dev.jsonl"
-DATASET_TEST = "../data/claims_generated.jsonl"
-DATASET_CORPUS = "../data/data/scifact/data/corpus.jsonl"
+DDATASET_DEV = "data/claims_dev.jsonl"
+DATASET_TEST = "data/claims_generated.jsonl"
+DATASET_CORPUS = "data/corpus.jsonl"
 TEST_CLAIMS = 2  # evaluate the first N generated claims (of 809)
 
 # Misleading passages test (see ../data/README_misleading.md)
-DATASET_DEV_MISLEADING = (
-    "../data/data/scifact/data/claims_dev_misleading.jsonl")
-DATASET_CORPUS_MISLEADING = (
-    "../data/data/scifact/data/corpus_misleading.jsonl")
+DATASET_DEV_MISLEADING = "data/claims_dev_misleading.jsonl"
+DATASET_CORPUS_MISLEADING = "data/corpus_misleading.jsonl"
 MISLEADING_CLAIM_ID_START = 2001  # new claims have ids 2001..2015
 
 # Hyperparameters
