@@ -1,0 +1,21 @@
+item,system,claim_id,gold_label,system_verdict,verdict_correct,outcome,gold_cited,quote_in_cited,citation_check,citation_check_and_right_verdict,manual_support,manual_note
+1,baseline,368,NOT_ENOUGH_INFO,SUPPORT,False,false_answer,False,True,False,False,False,"same topic only, unrelated quote"
+2,baseline,422,NOT_ENOUGH_INFO,SUPPORT,False,false_answer,False,True,False,False,True,unrelated quote
+3,baseline,777,SUPPORT,SUPPORT,True,correct,True,True,True,True,True,"2nd doc same topic only, unrelated quote"
+4,baseline,281,NOT_ENOUGH_INFO,SUPPORT,False,false_answer,False,True,False,False,True,unrelated quote
+5,baseline,763,CONTRADICT,SUPPORT,False,generation_failure,True,True,True,False,False,the opposite is true
+6,dedup,323,CONTRADICT,SUPPORT,False,generation_failure,True,True,True,False,False,the opposite is true
+7,dedup,777,SUPPORT,SUPPORT,True,correct,True,True,True,True,True,2nd doc on same topic only
+8,dedup,259,SUPPORT,CONTRADICT,False,generation_failure,True,False,False,False,False,only 1st doc related
+9,dedup,765,CONTRADICT,SUPPORT,False,generation_failure,True,True,True,False,False,the opposite is true
+10,dedup,288,SUPPORT,SUPPORT,True,correct,True,True,True,True,True,
+11,vote,241,SUPPORT,SUPPORT,True,correct,True,True,True,True,True,"incorrect citation, 2 documents unrelated"
+12,vote,201,SUPPORT,SUPPORT,True,correct,True,True,True,True,True,2nd doc unrelated
+13,vote,741,CONTRADICT,SUPPORT,False,generation_failure,False,True,False,False,False,"oppposite is true, 2nd doc same topic only"
+14,vote,293,CONTRADICT,SUPPORT,False,generation_failure,True,True,True,False,False,"oppposite is true, 2nd,3rd doc same topic only"
+15,vote,422,NOT_ENOUGH_INFO,SUPPORT,False,false_answer,False,True,False,False,True,"2nd,3rd doc same topic only"
+16,vote+strict,158,SUPPORT,SUPPORT,True,correct,True,True,True,True,True,2nd doc same topic only
+17,vote+strict,674,CONTRADICT,SUPPORT,False,generation_failure,True,True,True,False,False,"oppposite is true, 2nd doc same topic only"
+18,vote+strict,259,SUPPORT,SUPPORT,True,correct,True,True,True,True,True,only 1st doc related
+19,vote+strict,792,CONTRADICT,SUPPORT,False,generation_failure,True,True,True,False,False,"2nd, 3rd doc unrelated"
+20,vote+strict,759,SUPPORT,SUPPORT,True,correct,True,True,True,True,True,"incorrect citation, 2 document ssame topic only"

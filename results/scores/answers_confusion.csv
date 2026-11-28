@@ -1,0 +1,13 @@
+system,gold,pred SUPPORT,pred CONTRADICT,pred NOT_ENOUGH_INFO,pred invalid
+baseline,SUPPORT,13,6,1,0
+baseline,CONTRADICT,12,7,1,0
+baseline,NOT_ENOUGH_INFO,6,3,1,0
+dedup,SUPPORT,15,3,2,0
+dedup,CONTRADICT,14,6,0,0
+dedup,NOT_ENOUGH_INFO,6,2,2,0
+vote,SUPPORT,20,0,0,0
+vote,CONTRADICT,18,0,2,0
+vote,NOT_ENOUGH_INFO,7,1,2,0
+vote+strict,SUPPORT,18,1,1,0
+vote+strict,CONTRADICT,14,3,3,0
+vote+strict,NOT_ENOUGH_INFO,6,3,1,0

@@ -1,0 +1,5 @@
+system,decisive answers (answerable),gold abstract in context,gold abstract cited,quote found in cited passage,quote found anywhere in context
+baseline,38,40/40 (100%),36/38 (95%),32/38 (84%),33/38 (87%)
+dedup,38,40/40 (100%),36/38 (95%),29/38 (76%),31/38 (82%)
+vote,38,40/40 (100%),35/38 (92%),34/38 (89%),34/38 (89%)
+vote+strict,36,40/40 (100%),35/36 (97%),34/36 (94%),34/36 (94%)

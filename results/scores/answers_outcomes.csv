@@ -1,0 +1,5 @@
+system,correct,correct_refusal,citation_failure,generation_failure,retrieval_failure,wrong_refusal,false_answer,invalid,n
+baseline,17,1,3,18,0,2,9,0,50
+dedup,16,2,5,17,0,2,8,0,50
+vote,19,2,1,18,0,2,8,0,50
+vote+strict,19,1,2,15,0,4,9,0,50
