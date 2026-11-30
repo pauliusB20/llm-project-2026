@@ -10,9 +10,10 @@ For every train claim (same count as claims_train.jsonl):
 Output has the same format as SciFact claims files, so _prepare_evidence() reads it unchanged:
 {"id", "claim", "evidence": {"<doc_id>": [{"sentences": [...], "label": ...}]}, "cited_doc_ids": [...]}
 
-Each run overwrites OUTPUT with a fresh set of claims.
+The script is resumable: already generated ids are skipped when re-run.
 """
 import json
+import os
 import random
 
 import ollama
@@ -48,6 +49,14 @@ def _load_corpus(file: str) -> dict[int, dict]:
             doc = json.loads(line)
             corpus[doc["doc_id"]] = doc
     return corpus
+
+
+def _get_done_ids(file: str) -> set[int]:
+    if not os.path.exists(file):
+        return set()
+    
+    with open(file, encoding="utf-8") as file_read:
+        return {json.loads(line)["id"] for line in file_read}
 
 
 def _get_prompt(doc: dict, label: str) -> str:
@@ -104,11 +113,15 @@ if __name__ == "__main__":
     target_labels = [rng.choice(LABELS) for _ in source_claims]
 
     # required in case of the need to re-return the scripts at 
+    done_ids = _get_done_ids(OUTPUT)
     failed = 0
     
     # writing to file
-    with open(OUTPUT, "w", encoding="utf-8") as file_write:
+    with open(OUTPUT, "a", encoding="utf-8") as file_write:
         for new_id, (source, label) in enumerate(zip(source_claims, target_labels)):
+            if new_id in done_ids:
+                continue
+            
             doc_id = source["cited_doc_ids"][0]
             generated = _generate_claim(corpus[doc_id], label)
             if generated is None:
@@ -132,4 +145,4 @@ if __name__ == "__main__":
             file_write.flush()
             print(f"[{new_id}/{len(source_claims)}] {label}: {claim}")
 
-    print(f"DONE. Failed: {failed} (skipped, not in output)")
+    print(f"DONE. Failed: {failed} (re-run the script to retry them)")
