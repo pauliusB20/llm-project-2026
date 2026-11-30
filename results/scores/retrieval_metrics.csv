@@ -1,0 +1,3 @@
+claims,n,recall@1,recall@3,recall@5,recall@10,recall@20,MRR@20,dedup context recall@3
+all generated claims with evidence,537,514/537 (96%),531/537 (99%),534/537 (99%),535/537 (100%),536/537 (100%),0.974,533/537 (99%)
+held-out test claims (S/C),40,39/40 (98%),40/40 (100%),40/40 (100%),40/40 (100%),40/40 (100%),0.988,40/40 (100%)

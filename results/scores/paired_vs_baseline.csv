@@ -1,0 +1,4 @@
+candidate vs baseline,both correct,candidate only,baseline only,both wrong,net,exact McNemar p,changed claim IDs (+ candidate / - baseline)
+dedup,20,3,1,26,2,0.625,+472 +717 +745 -765
+vote,14,8,7,21,1,1.000,+259 +266 +472 +547 +717 +743 +745 +759 -122 -212 -293 -602 -674 -735 -765
+vote+strict,15,7,6,22,1,1.000,+168 +259 +266 +472 +743 +759 +763 -122 -212 -293 -602 -674 -765

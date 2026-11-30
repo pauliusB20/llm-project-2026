@@ -20,10 +20,8 @@ The project also examines the effect of hidden instructions embedded in retrieve
 - `rag_fev_bot.py` – original RAG implementation.
 - `scripts/rag_dedup.py` – main experimental script.
 - `scripts/make_misleading_data.py` – generates misleading abstracts, claims, and duplicate copies.
-- `scripts/plot_results.py` – generates result plots.
+- `scripts/generate_claims.py` – generate claim test set
 - `data/` – SciFact dataset and generated experimental data.
-- `duplicate_flood_results.csv` – experiment results.
-- `.embedding_cache/` – cached embeddings.
 
 ## Experiments
 
@@ -42,7 +40,7 @@ From the project root, run:
 ```bash
 python3 scripts/make_misleading_data.py
 python3 scripts/rag_dedup.py
-python3 scripts/plot_results.py
+python3 scripts/generate_claims.py
 ```
 
 The data-generation step is only needed if the experimental data has not already been generated.
