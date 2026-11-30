@@ -47,6 +47,4 @@ python3 scripts/plot_results.py
 
 The data-generation step is only needed if the experimental data has not already been generated.
 
-## Results
 
-The generated plots and `duplicate_flood_results.csv` contain the experimental results.
