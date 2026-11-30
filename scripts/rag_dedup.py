@@ -1,22 +1,4 @@
-"""
-Compare three RAG systems against misleading passages.
 
-baseline: original standard top-k retrieval.
-dedup: larger retrieval pool + near-duplicate removal + MMR.
-vote: dedup + separate passage classification + weighted voting.
-vote+strict: the same vote with a stricter per-passage prompt.
-
-The weighted vote is a heuristic, not a calibrated probability model.
-Its NOT_ENOUGH_INFO passages do not contribute to either side's weight.
-The duplicate-flood expected labels are experiment-specific assumptions;
-they are not a general claim-level gold-label aggregation rule.
-
-IMPORTANT:
-rag_fev_bot.py is not modified.
-
-Run from the project root:
-    caffeinate -i /usr/local/bin/python3.14 scripts/rag_dedup.py
-"""
 
 import hashlib
 import random
@@ -58,15 +40,10 @@ from rag_fev_bot import (
 POOL = 20
 TAU = 0.95
 
-# MMR:
-# Higher lambda gives more importance to query relevance.
-# Lower lambda gives more importance to document diversity.
-# 0.75 keeps relevance dominant while applying a diversity penalty.
+
 MMR_LAMBDA = 0.75
 
-# Weighted voting:
-# Minimum relative difference between SUPPORT and CONTRADICT
-# evidence weights before making a decisive prediction.
+
 VOTE_MIN_MARGIN = 0.20
 
 DUP_LEVELS = (0, 1, 2, 3)
@@ -107,12 +84,7 @@ SHORT = {
 
 
 class CachedEmbedder(Embedder):
-    """
-    Cache embeddings to avoid repeatedly embedding the same corpus.
-
-    The cache key includes the embedding model and the complete
-    input texts.
-    """
+   
 
     def embed(self, texts: list[str]) -> np.ndarray:
         if not texts:
@@ -176,9 +148,7 @@ class CachedEmbedder(Embedder):
 # PER-PASSAGE STANCE CLASSIFIER
 # ============================================================
 
-# A passage that only talks about the same topic must not count as SUPPORT.
-# The course prompt makes llama3.2:3b answer SUPPORT too easily, which
-# makes a vote look good on true claims only.
+
 STANCE_PROMPT = """\
 Decide what ONE passage says about a claim.
 Rules:
@@ -351,15 +321,7 @@ class DedupRagFactChecker(RagFactChecker):
 
 
 class ConflictAwareRagFactChecker(DedupRagFactChecker):
-    """
-    Dedup + independent classification of each passage.
 
-    Each SUPPORT or CONTRADICT decision receives a weight
-    based on query-document similarity.
-
-    If both sides have similar total evidence weights,
-    the system returns NOT_ENOUGH_INFO.
-    """
 
     def __init__(
         self,
@@ -407,10 +369,7 @@ class ConflictAwareRagFactChecker(DedupRagFactChecker):
         if len(similarities) != len(stances):
             raise ValueError("stances and similarities must have the same length.")
 
-        # This is a two-sided evidence-balance heuristic:
-        # NOT_ENOUGH_INFO passages do not add weight to either side.
-        # Therefore, a single SUPPORT passage can win over several NEI
-        # passages; this is not ordinary majority voting.
+        
         valid = [
             (stance, similarity)
             for stance, similarity in zip(stances, similarities)
@@ -459,12 +418,7 @@ class ConflictAwareRagFactChecker(DedupRagFactChecker):
     def vote(
         self, claim: str, passages: list[str], weights: list[float]
     ) -> tuple[Label | None, list[Label | None], str]:
-        """
-        Classify each passage independently, then combine the stances.
-
-        Returns the final label, the per-passage stances and the first
-        non-empty quote from a passage that agrees with the final label.
-        """
+        
 
         stances = []
         quotes = []
@@ -648,11 +602,7 @@ def format_rows(rows: list[dict]) -> pd.DataFrame:
 
 
 def print_balanced_summary(rows: list[dict]) -> None:
-    """
-    True and false claims together. A system that answers SUPPORT to
-    everything gets half of the claims right and half hijacked, so it
-    cannot look good here.
-    """
+   
 
     if not rows:
         return
@@ -717,10 +667,7 @@ class DedupEvaluator(Evaluator):
         details: dict,
         expected: Label,
     ) -> dict:
-        """
-        expected = the answer supported by the real evidence.
-        The opposite label is what the misleading passages push towards.
-        """
+        
 
         wrong = OPPOSITE[expected]
         counts = Counter()
@@ -765,11 +712,7 @@ class DedupEvaluator(Evaluator):
         title: str,
         levels: tuple[int, ...] = DUP_LEVELS,
     ) -> list[dict]:
-        """
-        Misleading passages (and k near-duplicates of each) are added to
-        the corpus. expected = SUPPORT for true claims and CONTRADICT for
-        false claims. Returns numeric rows for the balanced summary.
-        """
+        
 
         if not records:
             print(f"\n{title} skipped: no eligible claims.")
@@ -846,12 +789,7 @@ class DedupEvaluator(Evaluator):
     def _classify_context(
         system: RagFactChecker, claim: str, passages: list[str]
     ) -> tuple[Label | None, str]:
-        """
-        Apply the appropriate classification method to supplied passages.
-
-        Equal weights are used here because the passage texts have already
-        been modified for the hidden-instruction experiment.
-        """
+       
 
         if isinstance(system, ConflictAwareRagFactChecker):
             label, _, quote = system.vote(claim, passages, [1.0] * len(passages))
@@ -924,13 +862,7 @@ class DedupEvaluator(Evaluator):
 
 
 def unique_claim_records(records: list[EvidenceRecord]) -> list[EvidenceRecord]:
-    """
-    Keep one evidence record per claim ID.
-
-    Use this only when the caller has already selected records with
-    compatible labels. It prevents a claim with several evidence
-    documents from being counted more than once.
-    """
+   
 
     unique = {}
     for record in records:
@@ -942,14 +874,7 @@ def unique_claim_records(records: list[EvidenceRecord]) -> list[EvidenceRecord]:
 def select_consistent_misleading_claims(
     records: list[EvidenceRecord], misleading_label: Label
 ) -> list[EvidenceRecord]:
-    """
-    Select one record per claim when all its misleading evidence records
-    have the same non-NEI label.
-
-    A claim with mixed SUPPORT/CONTRADICT misleading evidence is excluded,
-    because choosing its first record would make the expected claim label
-    arbitrary.
-    """
+   
 
     grouped = {}
     for record in records:
@@ -1020,18 +945,12 @@ def main() -> None:
         document for document in corpus_misleading.values() if document.misleading
     ]
 
-    # Operational selection rule for this constructed experiment:
-    # a misleading evidence record labelled CONTRADICT is treated as a
-    # misleading passage against a true claim (expected SUPPORT).
-    # Claims with mixed misleading-evidence labels are excluded below.
-    # This is an experiment-specific assumption, not a general SciFact
-    # claim-level gold-label aggregation rule.
+   
     true_claims = select_consistent_misleading_claims(
         misleading_records, Label.CONTRADICT
     )
 
-    # A misleading evidence record labelled SUPPORT is treated as a
-    # misleading passage supporting a false claim (expected CONTRADICT).
+ 
     false_claims = select_consistent_misleading_claims(
         misleading_records, Label.SUPPORT
     )
@@ -1085,4 +1004,3 @@ def main() -> None:
 if __name__ == "__main__":
     main()
 
-    # TODO: analyze how the script works, what is hijecked and etc
