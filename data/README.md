@@ -46,5 +46,43 @@ python3 scripts/plot_results.py
 ```
 
 The data-generation step is only needed if the experimental data has not already been generated.
+## Final Evaluation
 
+The final evaluation is implemented in `scripts/evaluate.py`. It uses the four systems from `scripts/rag_dedup.py` without modifying their implementations.
+
+The evaluation includes:
+- A held-out test set of 50 claims.
+- Retrieval and answer evaluation.
+- Hidden-instruction experiments.
+- Duplicate-flood experiments.
+- Manual checks of selected answers.
+
+### Reproducing the Evaluation
+
+Run the following commands from the repository root, with Ollama running and both required models downloaded:
+
+```bash
+python scripts/evaluate.py all
+```
+
+Runs all evaluation steps. The full evaluation takes approximately one hour.
+
+```bash
+python scripts/evaluate.py score
+```
+
+Recomputes the result tables from the saved evaluation files.
+
+Individual steps can also be run separately: `select`, `retrieval`, `answers`, `hidden`, `flood`, and `score`.
+
+Runs can be resumed: previously saved results are skipped.
+
+### Evaluation Outputs
+
+- `summary.md` – all evaluation result tables.
+- `scores/` – CSV result tables and per-answer scores.
+- `test_set.jsonl` and `test_set_manifest.json` – held-out test set and its manifest.
+- `run_record.jsonl` – model versions, settings, hardware and data-file checksums.
+
+The remaining intermediate files are described in the evaluation script.
 
