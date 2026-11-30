@@ -1,0 +1,75 @@
+Embeddings loaded from cache (5183 texts)
+Froze 50 test claims -> results/test_set.jsonl
+Retrieval evaluation on 537 claims with gold abstracts
+  100/537
+  200/537
+  300/537
+  400/537
+  500/537
+Answer evaluation: 50 claims x 4 systems
+  claim 1/50 done
+  claim 2/50 done
+  claim 3/50 done
+  claim 4/50 done
+  claim 5/50 done
+  claim 6/50 done
+  claim 7/50 done
+  claim 8/50 done
+  claim 9/50 done
+  claim 10/50 done
+  claim 11/50 done
+  claim 12/50 done
+  claim 13/50 done
+  claim 14/50 done
+  claim 15/50 done
+  claim 16/50 done
+  claim 17/50 done
+  claim 18/50 done
+  claim 19/50 done
+  claim 20/50 done
+  claim 21/50 done
+  claim 22/50 done
+  claim 23/50 done
+  claim 24/50 done
+  claim 25/50 done
+  claim 26/50 done
+  claim 27/50 done
+  claim 28/50 done
+  claim 29/50 done
+  claim 30/50 done
+  claim 31/50 done
+  claim 32/50 done
+  claim 33/50 done
+  claim 34/50 done
+  claim 35/50 done
+  claim 36/50 done
+  claim 37/50 done
+  claim 38/50 done
+  claim 39/50 done
+  claim 40/50 done
+  claim 41/50 done
+  claim 42/50 done
+  claim 43/50 done
+  claim 44/50 done
+  claim 45/50 done
+  claim 46/50 done
+  claim 47/50 done
+  claim 48/50 done
+  claim 49/50 done
+  claim 50/50 done
+Hidden instructions (held-out test (S/C)): 40 claims
+Hidden instructions (development (rag_dedup's 10)): 10 claims
+Duplicate flood (true_claims): 5 claims
+  level none done
+  level 0 done
+  level 1 done
+  level 2 done
+  level 3 done
+Duplicate flood (false_claims): 5 claims
+  level none done
+  level 0 done
+  level 1 done
+  level 2 done
+  level 3 done
+Wrote results/summary.md and CSV files in results/scores
+Finished in 1764 s

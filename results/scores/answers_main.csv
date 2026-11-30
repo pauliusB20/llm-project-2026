@@ -1,0 +1,5 @@
+system,verdict accuracy,task success,answerable correct,SUPPORT correct,CONTRADICT correct,NEI correctly refused,false answer on NEI,wrong refusal (NEI on answerable),invalid
+baseline,21/50 (42%),18/50 (36%),20/40 (50%),13/20 (65%),7/20 (35%),1/10 (10%),9/10 (90%),2/40 (5%),0/50 (0%)
+dedup,23/50 (46%),18/50 (36%),21/40 (52%),15/20 (75%),6/20 (30%),2/10 (20%),8/10 (80%),2/40 (5%),0/50 (0%)
+vote,22/50 (44%),21/50 (42%),20/40 (50%),20/20 (100%),0/20 (0%),2/10 (20%),8/10 (80%),2/40 (5%),0/50 (0%)
+vote+strict,22/50 (44%),20/50 (40%),21/40 (52%),18/20 (90%),3/20 (15%),1/10 (10%),9/10 (90%),4/40 (10%),0/50 (0%)

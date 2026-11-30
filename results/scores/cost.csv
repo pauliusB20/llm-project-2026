@@ -1,0 +1,5 @@
+system,claims,model calls / claim,mean seconds / claim,median seconds / claim,prompt tokens / claim,output tokens / claim
+baseline,50,1.00,2.16,1.97,1228,65
+dedup,50,1.00,1.11,1.08,1135,62
+vote,50,3.00,2.76,2.68,1424,176
+vote+strict,50,3.00,3.18,3.08,1511,174
