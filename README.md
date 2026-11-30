@@ -22,6 +22,7 @@ The project also examines the effect of hidden instructions embedded in retrieve
 - `scripts/make_misleading_data.py` – generates misleading abstracts, claims, and duplicate copies.
 - `scripts/generate_claims.py` – generate claim test set
 - `data/` – SciFact dataset and generated experimental data.
+- `doc/claim_validation_project.pdf` – project report .pdf
 
 ## Experiments
 
