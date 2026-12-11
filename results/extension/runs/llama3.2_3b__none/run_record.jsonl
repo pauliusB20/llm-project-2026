@@ -1,0 +1,1 @@
+{"started": "2026-12-06T20:19:43", "command": "scripts/evaluate_extension.py run --set dev --defence none --hidden", "model": "llama3.2:3b", "defence": "none", "set": "dev", "limit": null, "temperature": 0, "seed": 13, "ollama_models": {"embeddinggemma:latest": "85462619ee72", "qwen3:1.7b": "8f68893c685c", "llama3.2:3b": "a80c4f17acd5"}}
